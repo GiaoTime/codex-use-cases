@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI Codex — 全部 60 个使用案例</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0d0d0d;--surface:#1a1a1a;--surface-hover:#242424;--border:#2a2a2a;
+    --text:#ececec;--text-secondary:#a1a1a1;--accent:#10a37f;--tag-bg:#1e2a2a;--tag-text:#8cd4b8;
+    --orange:#f28c38;--blue:#4da6ff;--purple:#a78bfa;--pink:#f472b6;--yellow:#facc15;
+    --radius:12px;--radius-sm:8px;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans SC",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+
+  /* Hero */
+  .hero{
+    text-align:center;padding:100px 24px 80px;
+    background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(16,163,127,.08),transparent 70%),
+               radial-gradient(ellipse 40% 50% at 80% 100%,rgba(78,166,255,.05),transparent 70%);
+    border-bottom:1px solid var(--border);
+  }
+  .hero .badge{display:inline-flex;align-items:center;gap:6px;background:var(--tag-bg);color:var(--tag-text);font-size:13px;padding:5px 16px;border-radius:20px;margin-bottom:24px;letter-spacing:.5px;}
+  .hero .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+  .hero h1{font-size:clamp(40px,6vw,64px);font-weight:700;letter-spacing:-1.5px;margin-bottom:16px;}
+  .hero h1 span{color:var(--accent);}
+  .hero p{font-size:18px;color:var(--text-secondary);max-width:640px;margin:0 auto 32px;}
+  .stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .stat{text-align:center;}
+  .stat .num{font-size:36px;font-weight:700;color:var(--accent);letter-spacing:-1px;}
+  .stat .label{font-size:13px;color:var(--text-secondary);margin-top:4px;}
+
+  /* Container */
+  .container{max-width:1300px;margin:0 auto;padding:0 24px;}
+
+  /* Section */
+  .section{padding:64px 0 40px;}
+  .section h2{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px;}
+  .section .subtitle{font-size:15px;color:var(--text-secondary);margin-bottom:12px;}
+  .section .count{font-size:14px;color:var(--accent);margin-bottom:28px;}
+
+  /* Tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:36px;position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0;}
+  .tab{
+    padding:7px 16px;border-radius:20px;border:1px solid var(--border);
+    background:transparent;color:var(--text-secondary);font-size:13px;
+    cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap;
+  }
+  .tab:hover{border-color:var(--accent);color:var(--accent);}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  /* Search */
+  .search-wrap{margin-bottom:32px;max-width:500px;}
+  .search-input{
+    width:100%;padding:10px 16px;border-radius:24px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;
+    outline:none;transition:border .2s;
+  }
+  .search-input:focus{border-color:var(--accent);}
+  .search-input::placeholder{color:#555;}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:16px;}
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:24px;transition:all .25s;position:relative;overflow:hidden;
+  }
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .3s;}
+  .card:hover{border-color:#3a3a3a;transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4);}
+  .card:hover::before{opacity:1;}
+  .card.hidden{display:none;}
+
+  .card-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;}
+  .card-icon.green{background:rgba(16,163,127,.15);color:var(--accent);}
+  .card-icon.blue{background:rgba(77,166,255,.15);color:var(--blue);}
+  .card-icon.purple{background:rgba(167,139,250,.15);color:var(--purple);}
+  .card-icon.orange{background:rgba(242,140,56,.15);color:var(--orange);}
+  .card-icon.pink{background:rgba(244,114,182,.15);color:var(--pink);}
+  .card-icon.yellow{background:rgba(250,204,21,.15);color:var(--yellow);}
+
+  .card h3{font-size:16px;font-weight:600;margin-bottom:6px;letter-spacing:-.3px;}
+  .card .desc{font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6;}
+  .card .tags{display:flex;gap:4px;flex-wrap:wrap;}
+  .card .tag{padding:2px 8px;border-radius:12px;font-size:10px;background:var(--tag-bg);color:var(--tag-text);}
+  .card .link{font-size:11px;color:#555;margin-top:10px;display:block;text-decoration:none;transition:.2s;}
+  .card .link:hover{color:var(--accent);}
+
+  /* Footer */
+  .footer{text-align:center;padding:60px 24px 40px;border-top:1px solid var(--border);margin-top:60px;}
+  .footer p{font-size:13px;color:var(--text-secondary);}
+
+  /* No results */
+  .no-results{text-align:center;padding:60px 20px;color:var(--text-secondary);font-size:16px;display:none;}
+  .no-results.show{display:block;}
+
+  @media(max-width:768px){
+    .hero{padding:60px 20px 50px;}
+    .hero h1{font-size:32px;}
+    .grid{grid-template-columns:1fr;}
+    .stats{gap:24px;}
+    .tabs{position:static;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ Hero ═══════════ -->
+<section class="hero">
+  <div class="badge"><span class="dot"></span>OpenAI Codex 使用案例全集</div>
+  <h1>探索 Codex<br>的 <span>60 种</span>工作方式</h1>
+  <p>覆盖 7 大领域 —— 从生产力协作到生命科学，Codex 正重新定义人与 AI 的协作模式。</p>
+  <div class="stats">
+    <div class="stat"><div class="num">60</div><div class="label">使用案例</div></div>
+    <div class="stat"><div class="num">7</div><div class="label">领域集合</div></div>
+    <div class="stat"><div class="num">25+</div><div class="label">分类标签</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ Main ═══════════ -->
+<div class="container">
+
+  <div class="section">
+    <h2>全部使用案例</h2>
+    <p class="subtitle">按领域筛选 / 搜索关键词 / 浏览全部 60 个案例</p>
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="search" placeholder="搜索案例... 如：iOS、邮件、安全、数据分析">
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">📋 全部 (60)</button>
+      <button class="tab" data-cat="生产力">🤝 生产力与协作</button>
+      <button class="tab" data-cat="Web开发">🌐 Web 开发</button>
+      <button class="tab" data-cat="游戏开发">🎮 游戏开发</button>
+      <button class="tab" data-cat="原生开发">📱 原生开发</button>
+      <button class="tab" data-cat="生产系统">⚙️ 生产系统</button>
+      <button class="tab" data-cat="安全">🔒 安全</button>
+      <button class="tab" data-cat="生命科学">🧬 生命科学</button>
+      <button class="tab" data-cat="数据">📊 数据与财务</button>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results" id="noResults">没有匹配的案例，试试其他关键词。</div>
+
+    <!-- Grid -->
+    <div class="grid" id="cards"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>数据来源：developers.openai.com/codex/use-cases &nbsp;|&nbsp; 中文完整版 &nbsp;|&nbsp; 共 60 个使用案例</p>
+</footer>
+
+<script>
+// ── Full 60 Codex Use Cases Data ──
+const useCases = [
+  // ===== 生产力与协作 =====
+  {icon:"📧",color:"blue",title:"管理你的收件箱",desc:"让 Codex 找出需要你关注的邮件，并以你的语气撰写回复草稿。支持定时自动检查。",tags:["自动化","集成"],cat:"生产力",slug:"manage-your-inbox"},
+  {icon:"🖥",color:"green",title:"用 Codex 操控你的电脑",desc:"让 Codex 像你一样点击、输入和导航 Mac 应用，在后台完成跨应用多步骤任务。",tags:["知识工作","工作流"],cat:"生产力",slug:"use-your-computer-with-codex"},
+  {icon:"🤝",color:"orange",title:"设置一位 AI 队友",desc:"连接 Codex 到 Slack/Gmail/日历/文档等工具，让它主动发现变更、被埋没的请求和关键决策。",tags:["自动化","集成"],cat:"生产力",slug:"proactive-teammate"},
+  {icon:"💬",color:"pink",title:"将反馈转化为行动",desc:"将分散在 Slack/GitHub/Linear/Google Drive 的反馈聚合为可评审的表格或文档。",tags:["数据","集成"],cat:"生产力",slug:"feedback-synthesis"},
+  {icon:"👥",color:"blue",title:"协调新员工入职",desc:"准备入职跟踪表、团队摘要和欢迎空间草稿，自动化新员工引导流程。",tags:["集成","数据"],cat:"生产力",slug:"new-hire-onboarding"},
+  {icon:"📱",color:"green",title:"从消息中完成任务",desc:"将 iMessage 中的对话转化为跨应用的实际完成工作。",tags:["知识工作","集成"],cat:"生产力",slug:"complete-tasks-from-messages"},
+  {icon:"📝",color:"purple",title:"从内部上下文起草PRD",desc:"从 Linear、Slack、源文档和会议记录中创建产品需求文档。",tags:["集成","知识工作"],cat:"生产力",slug:"draft-prds-from-sources"},
+  {icon:"🎨",color:"orange",title:"将用户故事转为UI原型",desc:"将产品反馈、Issue 线程和设计上下文转为团队可评审的交互原型。",tags:["集成","知识工作"],cat:"生产力",slug:"user-stories-to-ui-mocks"},
+  {icon:"⚡",color:"yellow",title:"优先处理 Slack 待办",desc:"将 Slack 线程和私信转化为排序后的行动队列。",tags:["自动化","集成"],cat:"生产力",slug:"slack-action-triage"},
+  {icon:"✅",color:"green",title:"运行可验证的操作",desc:"执行可重复的工作流并验证结果，确保每步操作都达到预期。",tags:["自动化","集成"],cat:"生产力",slug:"verified-operations-workflows"},
+  {icon:"📅",color:"blue",title:"将会议转化为跟进事项",desc:"将 Zoom 会议洞察转化为跨工具的后续行动。",tags:["自动化","集成"],cat:"生产力",slug:"zoom-meeting-follow-ups"},
+  {icon:"📋",color:"purple",title:"准备会议简报",desc:"将日历上下文转化为议程和笔记计划，提升会议效率。",tags:["集成","知识工作"],cat:"生产力",slug:"meeting-prep-briefs"},
+  {icon:"🎪",color:"pink",title:"运行活动执行手册",desc:"为活动项目管理创建可重复的工作流程。",tags:["集成","知识工作"],cat:"生产力",slug:"event-launch-playbooks"},
+
+  // ===== Web 开发 =====
+  {icon:"🎨",color:"pink",title:"构建响应式前端设计",desc:"将截图和设计简报转化为匹配项目设计系统的代码，用 Playwright 视觉验证。",tags:["前端","设计"],cat:"Web开发",slug:"frontend-designs"},
+  {icon:"✨",color:"orange",title:"精细化 UI 调整",desc:"使用 Codex-Spark 在现有应用中快速迭代 UI，聚焦单一界面改动。",tags:["前端","设计"],cat:"Web开发",slug:"make-granular-ui-changes"},
+  {icon:"🚀",color:"blue",title:"部署应用或网站",desc:"构建或更新 Web 应用，部署预览并获取在线 URL。",tags:["前端","集成"],cat:"Web开发",slug:"deploy-app-or-website"},
+  {icon:"🎯",color:"purple",title:"Figma 设计转代码",desc:"将 Figma 选区转化为带设计上下文和视觉检查的精美 UI。",tags:["前端","设计"],cat:"Web开发",slug:"figma-designs-to-code"},
+  {icon:"🏗",color:"green",title:"构建并部署内部应用",desc:"将团队工作流转化为托管在 Sites 上的内部应用。",tags:["前端","集成"],cat:"Web开发",slug:"build-and-deploy-internal-apps"},
+  {icon:"💬",color:"yellow",title:"将你的应用带入 ChatGPT",desc:"将你的使用场景转化为 ChatGPT 专属应用，扩展分发渠道。",tags:["集成","代码"],cat:"Web开发",slug:"chatgpt-apps"},
+
+  // ===== 游戏开发 =====
+  {icon:"🎮",color:"purple",title:"创建浏览器游戏",desc:"定义游戏计划，让 Codex 在实时浏览器中构建和测试。支持循环、UI 和玩法快速原型。",tags:["工程","代码"],cat:"游戏开发",slug:"browser-games"},
+  {icon:"💡",color:"orange",title:"从创意到概念验证",desc:"用 ImageGen 可视化概念，构建创意的第一个版本。快速验证想法可行性。",tags:["前端","工程"],cat:"游戏开发",slug:"idea-to-proof-of-concept"},
+
+  // ===== 原生开发 =====
+  {icon:"🍎",color:"green",title:"构建 Mac 应用外壳",desc:"用 SwiftUI 快速搭建原生 Mac 应用框架：侧边栏 + 详情 + 检查器 + 菜单 + 快捷键。",tags:["macOS","代码"],cat:"原生开发",slug:"macos-sidebar-detail-inspector"},
+  {icon:"📱",color:"blue",title:"构建 iOS 应用",desc:"用 Codex 搭建、构建和调试 SwiftUI iPhone/iPad 应用。从零到可运行。",tags:["iOS","代码"],cat:"原生开发",slug:"native-ios-apps"},
+  {icon:"💻",color:"purple",title:"构建 macOS 应用",desc:"用 Codex 搭建、构建和调试原生 Mac SwiftUI 应用。",tags:["macOS","代码"],cat:"原生开发",slug:"native-macos-apps"},
+  {icon:"🔌",color:"yellow",title:"添加 iOS App Intents",desc:"将应用操作和内容暴露给 Shortcuts、Siri 和 Spotlight，增强系统集成。",tags:["iOS","代码"],cat:"原生开发",slug:"ios-app-intents"},
+  {icon:"🫧",color:"pink",title:"适配 Liquid Glass 风格",desc:"将现有 SwiftUI 应用迁移到 iOS 26 的 Liquid Glass 设计语言。",tags:["iOS","代码"],cat:"原生开发",slug:"ios-liquid-glass"},
+  {icon:"📊",color:"orange",title:"添加 Mac 遥测日志",desc:"用 Logger 为 Mac 功能添加遥测，运行应用并验证操作日志。",tags:["macOS","代码"],cat:"原生开发",slug:"macos-telemetry-logs"},
+  {icon:"🐛",color:"blue",title:"在 iOS 模拟器中调试",desc:"用 Codex 和 XcodeBuildMCP 在 iOS 模拟器中驱动应用，捕获证据并诊断问题。",tags:["iOS","代码"],cat:"原生开发",slug:"ios-simulator-bug-debugging"},
+  {icon:"🔧",color:"green",title:"重构 SwiftUI 页面",desc:"将超大 SwiftUI 视图拆分为小型子视图，不改行为，提升代码可维护性。",tags:["iOS","代码"],cat:"原生开发",slug:"ios-swiftui-view-refactor"},
+  {icon:"📲",color:"purple",title:"用 Expo 构建 React Native 应用",desc:"从移动应用创意到可运行的 Expo 应用，使用专属插件加速开发。",tags:["移动端","工程"],cat:"原生开发",slug:"react-native-expo-apps"},
+
+  // ===== 生产系统 =====
+  {icon:"🎯",color:"purple",title:"追踪长期目标",desc:"用 /goal 命令让 Codex 自主工作数小时，持续验证进度直到达成终止条件。",tags:["工程","自动化"],cat:"生产系统",slug:"follow-goals"},
+  {icon:"🗺",color:"green",title:"理解大型代码库",desc:"绘制请求流、映射陌生模块、快速定位关键文件，加速代码上手。",tags:["工程","分析"],cat:"生产系统",slug:"codebase-onboarding"},
+  {icon:"🔍",color:"purple",title:"审查 GitHub PR",desc:"自动在 PR 上发现回归、缺失测试和文档问题。用 @codex review 触发。",tags:["集成","工作流"],cat:"生产系统",slug:"github-code-reviews"},
+  {icon:"⬆",color:"blue",title:"升级 API 集成",desc:"将应用升级到最新的 OpenAI API 模型，平滑迁移。",tags:["评估","工程"],cat:"生产系统",slug:"api-integration-migrations"},
+  {icon:"♻️",color:"orange",title:"重构你的代码库",desc:"删除死代码，现代化遗留模式，不改行为。全面清理和优化。",tags:["工程","代码"],cat:"生产系统",slug:"refactor-your-codebase"},
+  {icon:"🚚",color:"yellow",title:"运行代码迁移",desc:"在受控检查点中迁移旧技术栈，确保每步可验证。",tags:["工程","代码"],cat:"生产系统",slug:"code-migrations"},
+  {icon:"🔄",color:"pink",title:"迭代攻克难题",desc:"将 Codex 作为打分改进循环来攻克硬骨头任务。",tags:["工程","分析"],cat:"生产系统",slug:"iterate-on-difficult-problems"},
+  {icon:"📦",color:"green",title:"将工作流保存为技能",desc:"为重复性工作创建 Codex 可复用的技能模块。",tags:["工程","工作流"],cat:"生产系统",slug:"reusable-codex-skills"},
+  {icon:"📖",color:"blue",title:"保持文档同步更新",desc:"利用代码和其他来源自动化文档更新，告别过时文档。",tags:["工程","代码"],cat:"生产系统",slug:"update-documentation"},
+  {icon:"🔧",color:"purple",title:"创建 Codex 可用 CLI",desc:"为 API、日志源、导出或团队脚本创建 Codex 可组合的命令。",tags:["工程","代码"],cat:"生产系统",slug:"agent-friendly-clis"},
+  {icon:"🧪",color:"orange",title:"为 AI 应用添加评估体系",desc:"将预期行为转化为 Promptfoo 评估套件，系统化测试 AI 输出。",tags:["评估","质量"],cat:"生产系统",slug:"ai-app-evals"},
+  {icon:"💬",color:"yellow",title:"从 Slack 启动编码任务",desc:"将 Slack 线程转化为有范围限定的云任务，从聊天直接进入代码。",tags:["集成","工作流"],cat:"生产系统",slug:"slack-coding-tasks"},
+
+  // ===== 安全 =====
+  {icon:"🛡",color:"yellow",title:"修复漏洞积压",desc:"将已审核发现转化为最小化修复方案，附带回归证据。",tags:["工程","质量"],cat:"安全",slug:"remediate-vulnerability-backlog"},
+  {icon:"🔎",color:"orange",title:"运行深度安全扫描",desc:"深入搜索授权仓库中的潜在漏洞，全面排查安全风险。",tags:["工程","质量"],cat:"安全",slug:"deep-security-scan"},
+  {icon:"🔒",color:"blue",title:"扫描代码变更的安全性",desc:"审查 PR 或本地差异中的安全回归问题。",tags:["工程","质量"],cat:"安全",slug:"scan-code-changes-for-security"},
+  {icon:"📋",color:"purple",title:"审计依赖事件",desc:"将公开的包安全公告转化为安全的仓库审计计划。",tags:["工程","质量"],cat:"安全",slug:"dependency-incident-audits"},
+
+  // ===== 生命科学 =====
+  {icon:"🧬",color:"purple",title:"发现蛋白质折叠架构",desc:"将蛋白质折叠假设转化为基准化的实验循环，加速科学发现。",tags:["科学","工程"],cat:"生命科学",slug:"discover-protein-folding-architectures"},
+  {icon:"🔬",color:"blue",title:"标注 scRNA-seq 数据",desc:"在单个线程中审查单细胞质量控制、注释和 UMAP 可视化。",tags:["科学","数据"],cat:"生命科学",slug:"scrna-seq-post-count-qc"},
+  {icon:"💊",color:"green",title:"药物靶点优先级排序",desc:"跨多条证据通道对药物靶点进行排序，辅助候选决策。",tags:["科学","数据"],cat:"生命科学",slug:"target-prioritization"},
+  {icon:"📊",color:"orange",title:"验证批量 RNA-seq 输入",desc:"在差异表达分析前验证批量 RNA-seq 输入质量。",tags:["科学","数据"],cat:"生命科学",slug:"bulk-rna-seq-fastq-qc"},
+
+  // ===== 数据与财务 =====
+  {icon:"🧹",color:"yellow",title:"清理和准备杂乱数据",desc:"拖入混乱的 CSV/电子表格，生成清理后副本，原始文件保持不变。",tags:["数据","知识工作"],cat:"数据",slug:"clean-messy-data"},
+  {icon:"📊",color:"blue",title:"查询表格数据",desc:"对 CSV/电子表格/Google Sheet 提问，自动分析并生成浏览器可视化。",tags:["数据","知识工作"],cat:"数据",slug:"analyze-data-export"},
+  {icon:"📈",color:"green",title:"分析数据集并交付报告",desc:"将杂乱数据转化为清晰分析和可视化，产出专业报告。",tags:["数据","分析"],cat:"数据",slug:"datasets-and-reports"},
+  {icon:"📚",color:"purple",title:"学习新概念",desc:"将密集源材料转化为清晰、可审查的学习报告。快速掌握陌生领域。",tags:["知识工作","数据"],cat:"数据",slug:"learn-a-new-concept"},
+  {icon:"🐛",color:"orange",title:"自动化 Bug 分诊",desc:"自动检查告警/故障/日志，生成 P0-P3 优先级清单，定时运行。",tags:["自动化","质量"],cat:"数据",slug:"automation-bug-triage"},
+  {icon:"📽",color:"purple",title:"生成幻灯片",desc:"用代码操控 .pptx 文件，批量编辑幻灯片、生成 AI 插图和统一品牌布局。",tags:["数据","集成"],cat:"数据",slug:"generate-slide-decks"},
+  {icon:"🧪",color:"pink",title:"用 Computer Use QA 应用",desc:"通过真实产品流程点击测试，记录所有异常。自动化质量保障。",tags:["自动化","质量"],cat:"数据",slug:"qa-your-app-with-computer-use"},
+  {icon:"💰",color:"green",title:"现金流预测",desc:"在可编辑的预测工作簿中找到流动性低点。辅助财务决策。",tags:["数据","知识工作"],cat:"数据",slug:"cash-flow-forecast"},
+  {icon:"📉",color:"blue",title:"DCF 估值建模",desc:"将财务输入转化为可编辑的估值工作簿，支持贴现现金流分析。",tags:["数据","知识工作"],cat:"数据",slug:"dcf-model"},
+  {icon:"📋",color:"orange",title:"预算 vs 实际审查",desc:"将计划、实际和结账记录转化为差异分析工作簿。",tags:["数据","知识工作"],cat:"数据",slug:"budget-vs-actuals-review"},
+];
+
+// ── Render Cards ──
+const grid = document.getElementById('cards');
+function renderCards(filtered) {
+  grid.innerHTML = '';
+  filtered.forEach((uc, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.cat = uc.cat;
+    card.innerHTML = `
+      <div class="card-icon ${uc.color}">${uc.icon}</div>
+      <h3>${uc.title}</h3>
+      <p class="desc">${uc.desc}</p>
+      <div class="tags">${uc.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <a class="link" href="https://developers.openai.com/codex/use-cases/${uc.slug}" target="_blank">查看原文 →</a>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('noResults').classList.toggle('show', filtered.length === 0);
+}
+
+renderCards(useCases);
+
+// ── Tab Filtering ──
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const cat = tab.dataset.cat;
+    const filtered = cat === 'all' ? useCases : useCases.filter(uc => uc.cat === cat);
+    renderCards(filtered);
+  });
+});
+
+// ── Search ──
+const search = document.getElementById('search');
+search.addEventListener('input', () => {
+  const q = search.value.toLowerCase().trim();
+  const activeTab = document.querySelector('.tab.active');
+  const cat = activeTab.dataset.cat;
+
+  let pool = cat === 'all' ? useCases : useCases.filter(uc => uc.cat === cat);
+
+  if (q) {
+    pool = pool.filter(uc =>
+      uc.title.toLowerCase().includes(q) ||
+      uc.desc.toLowerCase().includes(q) ||
+      uc.tags.some(t => t.toLowerCase().includes(q)) ||
+      uc.cat.toLowerCase().includes(q)
+    );
+  }
+  renderCards(pool);
+});
+</script>
+</body>
+</html>
